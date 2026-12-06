@@ -659,7 +659,12 @@ namespace HtmlAgilityPack
                                             }
 
                                             int code = Convert.ToInt32(codeStr, fromBase);
-                                            sb.Append(Convert.ToChar(code));
+                                            // Above U+FFFF the code point needs a surrogate pair. ConvertFromUtf32
+                                            // throws past U+10FFFF, which keeps the entity as is below.
+                                            if (code > 0xFFFF)
+                                                sb.Append(char.ConvertFromUtf32(code));
+                                            else
+                                                sb.Append(Convert.ToChar(code));
                                         }
                                         catch
                                         {

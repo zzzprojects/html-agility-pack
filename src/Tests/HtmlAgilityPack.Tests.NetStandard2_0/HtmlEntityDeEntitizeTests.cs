@@ -21,5 +21,21 @@ namespace HtmlAgilityPack.Tests.NetStandard2_0
         {
             Assert.Equal(expected, HtmlEntity.DeEntitize(input));
         }
+
+        [Theory]
+        // Code points above U+FFFF are written as a surrogate pair; "&#128077;"
+        // used to be left as is.
+        [InlineData("&#128077;", "👍")]
+        [InlineData("&#x1F44D;", "👍")]
+        [InlineData("&#X1f600; ok", "😀 ok")]
+        [InlineData("a&#x10000;b", "a𐀀b")]
+        [InlineData("&#x10FFFF;", "􏿿")]
+        // Past the last code point it is still left untouched.
+        [InlineData("&#x110000;", "&#x110000;")]
+        [InlineData("&#1114112;", "&#1114112;")]
+        public void DeEntitize_DecodesCodePointsAboveBmp(string input, string expected)
+        {
+            Assert.Equal(expected, HtmlEntity.DeEntitize(input));
+        }
     }
 }
