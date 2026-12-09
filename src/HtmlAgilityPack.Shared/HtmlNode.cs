@@ -1592,6 +1592,7 @@ namespace HtmlAgilityPack
         /// <param name="def">The default value to return if not found.</param>
         /// <returns>The value of the attribute if found, the default value if not found.</returns>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(GetAttributeValueRequiresUnreferencedCodeMessage)]
         [return: NotNullIfNotNull(nameof(def))]
         public T? GetAttributeValue<T>(string name, T? def) 
 #else
@@ -1638,6 +1639,11 @@ namespace HtmlAgilityPack
 		/// </summary>
 		/// <typeparam name="T">The type to parse string value into</typeparam>
 		public delegate bool AttributeValueParser<T>(string value, out T result);
+
+#if NET8_0_OR_GREATER
+		internal const string GetAttributeValueRequiresUnreferencedCodeMessage =
+			"Converting attribute values uses TypeDescriptor.GetConverter, which is not compatible with trimming. Use the GetAttributeValue overload that accepts an AttributeValueParser<T>, or the string/int/bool overloads, instead.";
+#endif
 
 		/// <summary>
 		/// Helper method to get the value of an attribute of this node as type T. If the attribute is not found

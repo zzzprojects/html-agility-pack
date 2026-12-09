@@ -11,11 +11,23 @@ using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
 using System.Xml.Xsl;
+#if NET8_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace HtmlAgilityPack
 {
     public partial class HtmlWeb
     {
+#if NET8_0_OR_GREATER
+        internal const string CreateInstanceRequiresUnreferencedCodeMessage =
+            "CreateInstance uses XmlSerializer, which requires the members of the target type and the types it references to be preserved. These members may be trimmed.";
+        internal const string CreateInstanceRequiresDynamicCodeMessage =
+            "CreateInstance uses XmlSerializer and, when an XSLT stylesheet is specified, XslCompiledTransform. Both may require generating code at runtime.";
+        private const string XsltRequiresDynamicCodeMessage =
+            "XSLT transformation uses XslCompiledTransform, which generates IL at runtime.";
+
+#endif
         /// <summary>
         /// Creates an instance of the given type from the specified Internet resource.
         /// </summary>
@@ -25,6 +37,8 @@ namespace HtmlAgilityPack
         /// <param name="type">The requested type.</param>
         /// <returns>An newly created instance.</returns>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(CreateInstanceRequiresUnreferencedCodeMessage)]
+        [RequiresDynamicCode(CreateInstanceRequiresDynamicCodeMessage)]
         public object? CreateInstance(string htmlUrl, string? xsltUrl, XsltArgumentList? xsltArgs, Type type)
 #else
         public object CreateInstance(string htmlUrl, string xsltUrl, XsltArgumentList xsltArgs, Type type)
@@ -43,6 +57,8 @@ namespace HtmlAgilityPack
         /// <param name="xmlPath">A file path where the temporary XML before transformation will be saved. Mostly used for debugging purposes.</param>
         /// <returns>An newly created instance.</returns>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(CreateInstanceRequiresUnreferencedCodeMessage)]
+        [RequiresDynamicCode(CreateInstanceRequiresDynamicCodeMessage)]
         public object? CreateInstance(string htmlUrl, string? xsltUrl, XsltArgumentList? xsltArgs, Type type, string? xmlPath)
 #else
         public object CreateInstance(string htmlUrl, string xsltUrl, XsltArgumentList xsltArgs, Type type, string xmlPath)
@@ -97,6 +113,7 @@ namespace HtmlAgilityPack
         /// <param name="xsltArgs">An XsltArgumentList containing the namespace-qualified arguments used as input to the transform.</param>
         /// <param name="writer">The XmlTextWriter to which you want to save.</param>
 #if NET8_0_OR_GREATER
+        [RequiresDynamicCode(XsltRequiresDynamicCodeMessage)]
         public void LoadHtmlAsXml(string htmlUrl, string xsltUrl, XsltArgumentList? xsltArgs, XmlTextWriter writer)
 #else
         public void LoadHtmlAsXml(string htmlUrl, string xsltUrl, XsltArgumentList xsltArgs, XmlTextWriter writer)
@@ -114,6 +131,7 @@ namespace HtmlAgilityPack
         /// <param name="writer">The XmlTextWriter to which you want to save.</param>
         /// <param name="xmlPath">A file path where the temporary XML before transformation will be saved. Mostly used for debugging purposes.</param>
 #if NET8_0_OR_GREATER
+        [RequiresDynamicCode(XsltRequiresDynamicCodeMessage)]
         public void LoadHtmlAsXml(string htmlUrl, string xsltUrl, XsltArgumentList? xsltArgs, XmlTextWriter writer, string? xmlPath)
 #else
         public void LoadHtmlAsXml(string htmlUrl, string xsltUrl, XsltArgumentList xsltArgs, XmlTextWriter writer, string xmlPath)
