@@ -1592,6 +1592,7 @@ namespace HtmlAgilityPack
         /// <param name="def">The default value to return if not found.</param>
         /// <returns>The value of the attribute if found, the default value if not found.</returns>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode("Converting attribute values uses TypeDescriptor.GetConverter, which is not compatible with trimming. Use the GetAttributeValue overload that accepts an AttributeValueParser<T>, or the string/int/bool overloads, instead.")]
         [return: NotNullIfNotNull(nameof(def))]
         public T? GetAttributeValue<T>(string name, T? def) 
 #else

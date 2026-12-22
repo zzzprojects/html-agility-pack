@@ -8,6 +8,9 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+#if NET8_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace HtmlAgilityPack
 {
@@ -32,6 +35,7 @@ namespace HtmlAgilityPack
 
 #if !(METRO || NETSTANDARD1_3 || NETSTANDARD1_6)
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode("Converting attribute values uses TypeDescriptor.GetConverter, which is not compatible with trimming. Use the GetAttributeValue overload that accepts an AttributeValueParser<T>, or the string/int/bool overloads, instead.")]
         internal static object? To(this Object? @this, Type type)
 #else
         internal static object To(this Object @this, Type type)

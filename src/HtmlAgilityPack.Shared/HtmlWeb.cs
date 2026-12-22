@@ -1099,6 +1099,8 @@ namespace HtmlAgilityPack
         /// <param name="type">The requested type.</param>
         /// <returns>An newly created instance.</returns>
 #if NET8_0_OR_GREATER
+        [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(CreateInstanceRequiresUnreferencedCodeMessage)]
+        [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(CreateInstanceRequiresDynamicCodeMessage)]
         public object? CreateInstance(string url, Type type)
 #else
         public object CreateInstance(string url, Type type)

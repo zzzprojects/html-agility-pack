@@ -13,10 +13,21 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Xml.XPath;
 
+#if NET8_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
+
 namespace HtmlAgilityPack
 {
     public partial class HtmlNode
     {
+#if NET8_0_OR_GREATER
+        private const string EncapsulatorRequiresUnreferencedCodeMessage =
+            "GetEncapsulatedData uses reflection to instantiate the target type and the types of its XPath-annotated properties (recursively), and to discover their properties. These members may be trimmed.";
+        private const string EncapsulatorRequiresDynamicCodeMessage =
+            "GetEncapsulatedData creates List<T> instances for IEnumerable<T> properties at runtime. The native code for these instantiations might not be available.";
+
+#endif
         /// <summary>
         /// Fill an object and go through it's properties and fill them too.
         /// </summary>
@@ -33,6 +44,8 @@ namespace HtmlAgilityPack
         /// <exception cref="Exception">Why it's thrown.</exception>
         /// <exception cref="InvalidNodeReturnTypeException"><see cref="InvalidNodeReturnTypeException"/></exception>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(EncapsulatorRequiresUnreferencedCodeMessage)]
+        [RequiresDynamicCode(EncapsulatorRequiresDynamicCodeMessage)]
         public T? GetEncapsulatedData<T>()
 #else
         public T GetEncapsulatedData<T>()
@@ -63,6 +76,8 @@ namespace HtmlAgilityPack
         /// <exception cref="Exception">Why it's thrown.</exception>
         /// <exception cref="InvalidNodeReturnTypeException"><see cref="InvalidNodeReturnTypeException"/></exception>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(EncapsulatorRequiresUnreferencedCodeMessage)]
+        [RequiresDynamicCode(EncapsulatorRequiresDynamicCodeMessage)]
         public T? GetEncapsulatedData<T>(HtmlDocument htmlDocument)
 #else
         public T GetEncapsulatedData<T>(HtmlDocument htmlDocument)
@@ -94,6 +109,8 @@ namespace HtmlAgilityPack
         /// <exception cref="Exception">Why it's thrown.</exception>
         /// <exception cref="InvalidNodeReturnTypeException"><see cref="InvalidNodeReturnTypeException"/></exception>
 #if NET8_0_OR_GREATER
+        [RequiresUnreferencedCode(EncapsulatorRequiresUnreferencedCodeMessage)]
+        [RequiresDynamicCode(EncapsulatorRequiresDynamicCodeMessage)]
         public object? GetEncapsulatedData(Type targetType, HtmlDocument? htmlDocument = null)
 #else
         public object GetEncapsulatedData(Type targetType, HtmlDocument htmlDocument = null)
@@ -515,7 +532,11 @@ namespace HtmlAgilityPack
         /// </summary>
         /// <param name="type">Type that you want to find it's XPath-Defined properties.</param>
         /// <returns>IEnumerable of property infos of a type , that defined specific attribute.</returns>
+#if NET8_0_OR_GREATER
+        internal static IEnumerable<PropertyInfo> GetPropertiesDefinedXPath([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] this Type type)
+#else
         internal static IEnumerable<PropertyInfo> GetPropertiesDefinedXPath(this Type type)
+#endif
         {
             if (type == null)
             {
@@ -613,7 +634,7 @@ namespace HtmlAgilityPack
         /// <param name="methodName">Name of requested method as string.</param>
         /// <returns>Method info of requested method.</returns>
 #if NET8_0_OR_GREATER
-        internal static MethodInfo? GetMethodByItsName(this Type type, string methodName)
+        internal static MethodInfo? GetMethodByItsName([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicMethods)] this Type type, string methodName)
 #else
         internal static MethodInfo GetMethodByItsName(this Type type, string methodName)
 #endif
@@ -646,6 +667,9 @@ namespace HtmlAgilityPack
         /// </summary>
         /// <param name="type">Type that you want to make a List of it.</param>
         /// <returns>Returns IList of given type.</returns>
+#if NET8_0_OR_GREATER
+        [RequiresDynamicCode("Creates a List<T> instantiation at runtime.")]
+#endif
         internal static IList CreateIListOfType(this Type type)
         {
             if (type == null)
@@ -691,6 +715,9 @@ namespace HtmlAgilityPack
         /// <param name="xPathAttribute">A <see cref="XPathAttribute"/> instnce incules <see cref="ReturnType"/>.</param>
         /// <param name="listGenericType">Type of IList generic you want.</param>
         /// <returns></returns>
+#if NET8_0_OR_GREATER
+        [RequiresDynamicCode("Creates a List<T> instantiation at runtime.")]
+#endif
         internal static IList GetNodesValuesBasedOnXPathReturnType(HtmlNodeCollection htmlNodeCollection, XPathAttribute xPathAttribute, Type listGenericType)
         {
             if (htmlNodeCollection == null || htmlNodeCollection.Count == 0)
@@ -747,7 +774,11 @@ namespace HtmlAgilityPack
         /// </summary>
         /// <param name="type"></param>
         /// <returns></returns>
+#if NET8_0_OR_GREATER
+        internal static bool IsInstantiable([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] this Type type)
+#else
         internal static bool IsInstantiable(this Type type)
+#endif
         {
             if (type == null)
             {
