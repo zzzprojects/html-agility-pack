@@ -2957,11 +2957,13 @@ namespace HtmlAgilityPack
 			if (string.IsNullOrEmpty(newClass))
 			{
 				RemoveClass(oldClass);
+				return;
 			}
 
 			if (string.IsNullOrEmpty(oldClass))
 			{
 				AddClass(newClass);
+				return;
 			}
 
 			var classAttributes = Attributes.AttributesWithName("class");
@@ -2978,10 +2980,39 @@ namespace HtmlAgilityPack
 					continue;
 				}
 
-				if (att.Value.Equals(oldClass) || att.Value.Contains(oldClass))
+				var value = att.Value;
+				StringBuilder result = null;
+				int copied = 0;
+				for (int start = 0; start < value.Length; start++)
 				{
-					string newClassNames = att.Value.Replace(oldClass, newClass);
-					SetAttributeValue(att.Name, newClassNames);
+					if (char.IsWhiteSpace(value[start]))
+					{
+						continue;
+					}
+
+					int end = start + 1;
+					while (end < value.Length && !char.IsWhiteSpace(value[end]))
+					{
+						end++;
+					}
+
+					if (end - start == oldClass.Length && string.CompareOrdinal(value, start, oldClass, 0, oldClass.Length) == 0)
+					{
+						if (result == null)
+						{
+							result = new StringBuilder(value.Length);
+						}
+						result.Append(value, copied, start - copied);
+						result.Append(newClass);
+						copied = end;
+					}
+					start = end;
+				}
+
+				if (result != null)
+				{
+					result.Append(value, copied, value.Length - copied);
+					SetAttributeValue(att.Name, result.ToString());
 				}
 				else if (throwError)
 				{
