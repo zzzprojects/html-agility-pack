@@ -1900,12 +1900,13 @@ namespace HtmlAgilityPack
 
 			var oldParent = child.ParentNode; 
 
-			AppendChild(child);
-
+			// Removing a node clears its parent, siblings and id, so it must be done before the node is added
 			if (oldParent != null)
 			{
 				oldParent.RemoveChild(child);
 			}
+
+			AppendChild(child);
 		}
 
         /// <summary>Move a children collection already associated and append it to this node instead (must be from a different document).</summary>
@@ -1918,12 +1919,16 @@ namespace HtmlAgilityPack
 			}
 
 			var oldParent = children.ParentNode;
-
-			AppendChildren(children);
+			var list = children.ToList();
 
 			if (oldParent != null)
 			{
 				oldParent.RemoveChildren(children);
+			}
+
+			foreach (HtmlNode child in list)
+			{
+				AppendChild(child);
 			}
 		}
 
