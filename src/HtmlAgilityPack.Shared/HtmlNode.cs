@@ -2445,6 +2445,14 @@ namespace HtmlAgilityPack
 		{
 			string s = comment.Comment;
 			s = s.Substring(4, s.Length - 7).Replace("--", " - -");
+
+			// An odd run of hyphens still has "--" here, and XML does not allow "-" right before "-->".
+			s = s.Replace("--", "- -");
+			if (s.EndsWith("-", StringComparison.Ordinal))
+			{
+				s += " ";
+			}
+
 			return s;
 		}
 
