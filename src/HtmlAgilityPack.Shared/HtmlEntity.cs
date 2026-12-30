@@ -612,6 +612,7 @@ namespace HtmlAgilityPack
             StringBuilder sb = new StringBuilder(text.Length);
             ParseState state = ParseState.Text;
             StringBuilder entity = new StringBuilder(10);
+            string decoded;
 
             for (int i = 0; i < text.Length; i++)
             {
@@ -695,12 +696,21 @@ namespace HtmlAgilityPack
                                 break;
 
                             case '&':
-                                // new entity start without end, it was not an entity...
-                                sb.Append("&" + entity);
+                                // new entity start without end, only its ';' may be missing
+                                sb.Append(TryDeEntitizeWithoutSemicolon(entity, text[i], out decoded) ? decoded : "&" + entity);
                                 entity.Remove(0, entity.Length);
                                 break;
 
                             default:
+                                if (TryDeEntitizeWithoutSemicolon(entity, text[i], out decoded))
+                                {
+                                    state = ParseState.Text;
+                                    sb.Append(decoded);
+                                    sb.Append(text[i]);
+                                    entity.Remove(0, entity.Length);
+                                    break;
+                                }
+
                                 entity.Append(text[i]);
                                 if (entity.Length > _maxEntitySize)
                                 {
@@ -720,10 +730,47 @@ namespace HtmlAgilityPack
             // finish the work
             if (state == ParseState.EntityStart)
             {
-                sb.Append("&" + entity);
+                sb.Append(TryDeEntitizeWithoutSemicolon(entity, '\0', out decoded) ? decoded : "&" + entity);
             }
 
             return sb.ToString();
+        }
+
+        /// <summary>
+        /// Browsers also decode numeric entities and the names that come from Latin-1 when the ';' is missing.
+        /// Like in their attributes, a name followed by '=', a letter or a digit is left alone, as in "?a=1&amp;copy=2".
+        /// </summary>
+        private static bool TryDeEntitizeWithoutSemicolon(StringBuilder entity, char next, out string result)
+        {
+            result = string.Empty;
+            bool isDigit = next >= '0' && next <= '9';
+            int code;
+
+            if (entity.Length > 1 && entity[0] == '#')
+            {
+                bool isHex = entity[1] == 'x' || entity[1] == 'X';
+                if (isDigit || (isHex && ((next >= 'a' && next <= 'f') || (next >= 'A' && next <= 'F'))))
+                    return false;
+
+                string number = entity.ToString(isHex ? 2 : 1, entity.Length - (isHex ? 2 : 1));
+                if (!int.TryParse(number, isHex ? NumberStyles.AllowHexSpecifier : NumberStyles.None, CultureInfo.InvariantCulture, out code))
+                    return false;
+            }
+            else
+            {
+                if (isDigit || next == '=' || (next >= 'a' && next <= 'z') || (next >= 'A' && next <= 'Z'))
+                    return false;
+
+                if (!_entityValue.TryGetValue(entity.ToString(), out code))
+                    return false;
+
+                if (code != '"' && code != '&' && code != '<' && code != '>' && (code < 160 || code > 255))
+                    return false;
+            }
+
+            string withSemicolon = "&" + entity + ";";
+            result = DeEntitize(withSemicolon);
+            return result != withSemicolon;
         }
 
         /// <summary>
